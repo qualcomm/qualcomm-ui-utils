@@ -1,17 +1,30 @@
 // Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 // SPDX-License-Identifier: BSD-3-Clause-Clear
 
+import {execFileSync} from "node:child_process"
+import {relative, sep} from "node:path"
+
 interface ChangesetInfo {
   commit?: string
   summary: string
 }
 
 interface DependencyUpdated {
+  /**
+   * Absolute path to the package directory.
+   */
+  dir: string
   name: string
   newVersion: string
 }
 
 interface ChangelogOptions {
+  /**
+   * Branch used for links to workspace changelogs.
+   *
+   * @default "main"
+   */
+  branch?: string
   repo: string
 }
 
@@ -61,6 +74,42 @@ function parseSummary(summary: string): ParsedSummary {
   return {body, commit, title: title.trim()}
 }
 
+function getRepoRoot(): string {
+  try {
+    return execFileSync("git", ["rev-parse", "--show-toplevel"], {
+      encoding: "utf-8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim()
+  } catch {
+    return process.cwd()
+  }
+}
+
+/**
+ * Converts a heading's text to the anchor id that GitHub generates for it,
+ * e.g. `2.3.0` -> `230` and `2.3.0-beta.1` -> `230-beta1`.
+ */
+function getGitHubHeadingAnchor(heading: string): string {
+  return heading
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{M}\p{N}\p{Pc} -]/gu, "")
+    .replace(/ /g, "-")
+}
+
+function getChangelogUrl(
+  dependency: DependencyUpdated,
+  repoRoot: string,
+  options: ChangelogOptions,
+): string {
+  const packagePath = relative(repoRoot, dependency.dir).split(sep).join("/")
+  const changelogPath = packagePath
+    ? `${packagePath}/CHANGELOG.md`
+    : "CHANGELOG.md"
+  const anchor = getGitHubHeadingAnchor(dependency.newVersion)
+  return `${options.repo}/blob/${options.branch || "main"}/${changelogPath}#${anchor}`
+}
+
 const changelogFunctions = {
   getDependencyReleaseLine: (
     _changesets: unknown,
@@ -76,9 +125,12 @@ const changelogFunctions = {
       return ""
     }
 
+    const repoRoot = getRepoRoot()
     const deps = dependenciesUpdated
-      // TODO: link to changelog?
-      .map((d) => `${d.name}@${d.newVersion}`)
+      .map(
+        (d) =>
+          `[${d.name}@${d.newVersion}](${getChangelogUrl(d, repoRoot, options)})`,
+      )
       .join(", ")
     return `### Miscellaneous Chores\n* **deps:** update dependencies [${deps}]`
   },

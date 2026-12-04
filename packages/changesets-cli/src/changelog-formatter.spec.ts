@@ -1,11 +1,17 @@
 // Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 // SPDX-License-Identifier: BSD-3-Clause-Clear
 
+import {execFileSync} from "node:child_process"
+import {join} from "node:path"
 import {describe, expect, it} from "vitest"
 
 import changelogFunctions from "./changelog-formatter.js"
 
 const repo = "https://github.com/qualcomm/qualcomm-ui-utils"
+
+const repoRoot = execFileSync("git", ["rev-parse", "--show-toplevel"], {
+  encoding: "utf-8",
+}).trim()
 
 function getReleaseLine(summary: string, commit?: string) {
   return changelogFunctions.getReleaseLine({commit, summary}, "minor", {repo})
@@ -86,5 +92,73 @@ describe("getReleaseLine", () => {
     ).toBe(
       `### Bug Fixes\n* typo ([def5678](${repo}/commit/def5678))\n\n  Details.`,
     )
+  })
+})
+
+describe("getDependencyReleaseLine", () => {
+  function getDependencyReleaseLine(
+    dependencies: {dir: string; name: string; newVersion: string}[],
+    options: {branch?: string; repo: string} = {repo},
+  ) {
+    return changelogFunctions.getDependencyReleaseLine(
+      [],
+      dependencies,
+      options,
+    )
+  }
+
+  it("returns an empty string when no dependencies were updated", () => {
+    expect(getDependencyReleaseLine([])).toBe("")
+  })
+
+  it("links each dependency to its changelog entry", () => {
+    expect(
+      getDependencyReleaseLine([
+        {
+          dir: join(repoRoot, "packages", "qds-core"),
+          name: "@qualcomm-ui/qds-core",
+          newVersion: "2.3.0",
+        },
+        {
+          dir: join(repoRoot, "packages", "frameworks", "core"),
+          name: "@qualcomm-ui/core",
+          newVersion: "1.16.1",
+        },
+      ]),
+    ).toBe(
+      [
+        "### Miscellaneous Chores",
+        "* **deps:** update dependencies [" +
+          `[@qualcomm-ui/qds-core@2.3.0](${repo}/blob/main/packages/qds-core/CHANGELOG.md#230), ` +
+          `[@qualcomm-ui/core@1.16.1](${repo}/blob/main/packages/frameworks/core/CHANGELOG.md#1161)]`,
+      ].join("\n"),
+    )
+  })
+
+  it("matches GitHub anchors for prerelease versions", () => {
+    expect(
+      getDependencyReleaseLine([
+        {
+          dir: join(repoRoot, "packages", "utils"),
+          name: "@qualcomm-ui/utils",
+          newVersion: "1.8.0-beta.1",
+        },
+      ]),
+    ).toContain(`(${repo}/blob/main/packages/utils/CHANGELOG.md#180-beta1)`)
+  })
+
+  it("uses the configured branch", () => {
+    expect(
+      getDependencyReleaseLine(
+        [
+          {
+            dir: join(repoRoot, "packages", "utils"),
+            name: "@qualcomm-ui/utils",
+            newVersion: "1.8.0",
+          },
+        ],
+        {branch: "develop", repo},
+      ),
+    ).toContain(`(${repo}/blob/develop/packages/utils/CHANGELOG.md#180)`)
   })
 })
