@@ -1,5 +1,14 @@
 # @qualcomm-ui/changesets-cli Changelog
 
+## 3.4.1
+
+Dec 4th, 2026
+
+### Code Refactoring
+
+- [changelogs]: list updated workspace dependencies in their own section, sorted last ([22d98af](https://github.com/qualcomm/qualcomm-ui-utils/commit/22d98af))
+- [changelogs]: use static section order ([ed9bacd](https://github.com/qualcomm/qualcomm-ui-utils/commit/ed9bacd))
+
 ## 3.4.0
 
 Dec 4th, 2026
