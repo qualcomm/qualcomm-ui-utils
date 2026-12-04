@@ -28,6 +28,8 @@ interface ChangelogOptions {
   repo: string
 }
 
+const DEPENDENCIES_SECTION = "Dependency Updates"
+
 const typeMap: Record<string, string> = {
   build: "Build System",
   chore: "Miscellaneous Chores",
@@ -126,13 +128,11 @@ const changelogFunctions = {
     }
 
     const repoRoot = getRepoRoot()
-    const deps = dependenciesUpdated
-      .map(
-        (d) =>
-          `[${d.name}@${d.newVersion}](${getChangelogUrl(d, repoRoot, options)})`,
-      )
-      .join(", ")
-    return `### Miscellaneous Chores\n* **deps:** update dependencies [${deps}]`
+    const deps = dependenciesUpdated.map(
+      (d) =>
+        `* [${d.name} ${d.newVersion}](${getChangelogUrl(d, repoRoot, options)})`,
+    )
+    return [`### ${DEPENDENCIES_SECTION}`, ...deps].join("\n")
   },
 
   getReleaseLine: (

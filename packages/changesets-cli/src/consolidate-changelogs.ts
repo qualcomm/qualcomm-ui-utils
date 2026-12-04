@@ -10,6 +10,37 @@ dayjs.extend(advancedFormat)
 
 const DATE_FORMAT = "MMM Do, YYYY"
 
+/**
+ * Display order for changelog sections. Sections that aren't listed here are
+ * placed after the known sections and before the miscellaneous ones, in the
+ * order they first appear.
+ */
+const SECTION_ORDER = [
+  "BREAKING CHANGES",
+  "Features",
+  "Bug Fixes",
+  "Performance Improvements",
+  "Reverts",
+  "Code Refactoring",
+  "Documentation",
+  "Styles",
+  "Tests",
+  "Build System",
+  "Continuous Integration",
+  "Miscellaneous",
+  "Miscellaneous Chores",
+  "Dependency Updates",
+]
+
+const UNKNOWN_SECTION_RANK = SECTION_ORDER.indexOf("Miscellaneous") - 0.5
+
+function getSectionRank(sectionHeading: string): number {
+  const rank = SECTION_ORDER.indexOf(
+    sectionHeading.replace(/^###\s+/, "").trim(),
+  )
+  return rank === -1 ? UNKNOWN_SECTION_RANK : rank
+}
+
 export function getChangedChangelogs(): string[] {
   try {
     const output = execSync("git diff --name-only HEAD", {
@@ -117,7 +148,13 @@ export async function consolidateChangelog(
   output.push(dateLine)
   output.push("")
 
-  for (const [section, items] of sections) {
+  // Array.prototype.sort is stable, so sections with the same rank keep the
+  // order in which they first appeared.
+  const sortedSections = [...sections].sort(
+    ([a], [b]) => getSectionRank(a) - getSectionRank(b),
+  )
+
+  for (const [section, items] of sortedSections) {
     const sectionLines = normalizeSectionLines(items)
     if (sectionLines.length === 0) {
       continue

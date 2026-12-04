@@ -111,7 +111,7 @@ describe("getDependencyReleaseLine", () => {
     expect(getDependencyReleaseLine([])).toBe("")
   })
 
-  it("links each dependency to its changelog entry", () => {
+  it("lists each dependency as a linked bullet in its own section", () => {
     expect(
       getDependencyReleaseLine([
         {
@@ -127,10 +127,9 @@ describe("getDependencyReleaseLine", () => {
       ]),
     ).toBe(
       [
-        "### Miscellaneous Chores",
-        "* **deps:** update dependencies [" +
-          `[@qualcomm-ui/qds-core@2.3.0](${repo}/blob/main/packages/qds-core/CHANGELOG.md#230), ` +
-          `[@qualcomm-ui/core@1.16.1](${repo}/blob/main/packages/frameworks/core/CHANGELOG.md#1161)]`,
+        "### Dependency Updates",
+        `* [@qualcomm-ui/qds-core 2.3.0](${repo}/blob/main/packages/qds-core/CHANGELOG.md#230)`,
+        `* [@qualcomm-ui/core 1.16.1](${repo}/blob/main/packages/frameworks/core/CHANGELOG.md#1161)`,
       ].join("\n"),
     )
   })
