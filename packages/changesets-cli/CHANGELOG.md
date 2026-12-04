@@ -1,5 +1,13 @@
 # @qualcomm-ui/changesets-cli Changelog
 
+## 3.4.0
+
+Dec 4th, 2026
+
+### Features
+
+- [changelog-formatter]: hard link to updated workspace dependencies ([f1a9cf3](https://github.com/qualcomm/qualcomm-ui-utils/commit/f1a9cf3))
+
 ## 3.3.0
 
 Nov 12th, 2026
