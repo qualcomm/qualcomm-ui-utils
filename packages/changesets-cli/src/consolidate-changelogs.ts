@@ -29,6 +29,7 @@ const SECTION_ORDER = [
   "Continuous Integration",
   "Miscellaneous",
   "Miscellaneous Chores",
+  "Dependency Updates",
 ]
 
 const UNKNOWN_SECTION_RANK = SECTION_ORDER.indexOf("Miscellaneous") - 0.5

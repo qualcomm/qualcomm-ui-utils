@@ -94,7 +94,7 @@ describe("consolidateChangelog", () => {
     )
   })
 
-  it("sorts sections in a fixed order with chores last", async () => {
+  it("sorts sections in a fixed order with dependency updates last", async () => {
     const result = await consolidate(
       [
         "# @qualcomm-ui/foo Changelog",
@@ -125,9 +125,9 @@ describe("consolidateChangelog", () => {
         "",
         "- handle empty input",
         "",
-        "### Miscellaneous Chores",
-        "",
-        "- **deps:** update dependencies [@qualcomm-ui/core@1.0.1]",
+        "### Dependency Updates",
+        "- [@qualcomm-ui/core 1.0.1](https://example.com/core#101)",
+        "- [@qualcomm-ui/utils 1.2.0](https://example.com/utils#120)",
         "",
         "### BREAKING CHANGES",
         "",
@@ -167,7 +167,11 @@ describe("consolidateChangelog", () => {
         "### Miscellaneous Chores",
         "",
         "- update vitest",
-        "- **deps:** update dependencies [@qualcomm-ui/core@1.0.1]",
+        "",
+        "### Dependency Updates",
+        "",
+        "- [@qualcomm-ui/core 1.0.1](https://example.com/core#101)",
+        "- [@qualcomm-ui/utils 1.2.0](https://example.com/utils#120)",
         "",
       ].join("\n"),
     )

@@ -57,19 +57,15 @@ function extractLatestEntry(
   return {date, packageName, sections, version}
 }
 
-function isDepsOnlyEntry(sections: string): boolean {
-  const lines = sections.split("\n").filter((l) => l.trim())
-
-  const hasOnlyChoresHeader = lines
+export function isDepsOnlyEntry(sections: string): boolean {
+  const headers = sections
+    .split("\n")
+    .map((l) => l.trim())
     .filter((l) => l.startsWith("### "))
-    .every((l) => l === "### Miscellaneous Chores")
 
-  const bulletLines = lines.filter((l) => l.startsWith("- "))
-  const allDepsBullets = bulletLines.every((l) =>
-    l.includes("**deps:** update dependencies"),
+  return (
+    headers.length > 0 && headers.every((l) => l === "### Dependency Updates")
   )
-
-  return hasOnlyChoresHeader && allDepsBullets && bulletLines.length > 0
 }
 
 function getReleaseNotesPath(): string {
