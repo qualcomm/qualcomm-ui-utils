@@ -8,8 +8,12 @@ export {
   type DiscoveredLibraryEntriesOptions,
   type LibraryEntriesOptions,
   type LibraryEntriesPluginOptions,
-  useClientPlugin,
-} from "./plugins/index.js"
+} from "./plugins/library-entries-plugin.js"
+export {
+  namespaceExportsPlugin,
+  type NamespaceExportsPluginOptions,
+} from "./plugins/namespace-exports-plugin.js"
+export {useClientPlugin} from "./plugins/use-client-plugin.js"
 export {
   collectFolders,
   dependenciesToExternal,
