@@ -1,5 +1,13 @@
 # @qualcomm-ui/esbuild Changelog
 
+## 2.1.0
+
+Dec 5th, 2026
+
+### Features
+
+- [namespace-exports]: add plugin ([2e766f7](https://github.com/qualcomm/qualcomm-ui-utils/commit/2e766f7))
+
 ## 2.0.0
 
 Nov 5th, 2026
